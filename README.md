@@ -15,6 +15,7 @@
 | id | INTEGER | 主键，自增 |
 | name | TEXT | 必填 |
 | email / phone / company / notes | TEXT | 可选 |
+| level | TEXT | 客户等级（普通/银卡/金卡/钻石），可选，默认「普通」 |
 | created_at | TEXT | 创建时间（UTC），自动生成 |
 
 建表语句在 `app/db.py`，改字段时同时改 `app/main.py` 里的 `FIELDS` 和 `CustomerIn`。
@@ -24,7 +25,7 @@
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
 | GET | `/health` | 健康检查，返回 `{"status": "ok"}` |
-| GET | `/api/customers` | 客户列表 |
+| GET | `/api/customers` | 客户列表（可选 `?level=` 按等级筛选） |
 | POST | `/api/customers` | 新建客户 |
 | GET | `/api/customers/{id}` | 查看客户 |
 | PUT | `/api/customers/{id}` | 修改客户 |

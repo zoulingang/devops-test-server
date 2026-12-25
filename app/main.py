@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+from typing import Literal
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -6,7 +7,9 @@ from pydantic import BaseModel, Field
 
 from app import db
 
-FIELDS = ("name", "email", "phone", "company", "notes")
+FIELDS = ("name", "email", "phone", "company", "notes", "level")
+
+Level = Literal["普通", "银卡", "金卡", "钻石"]
 
 
 class CustomerIn(BaseModel):
@@ -15,6 +18,7 @@ class CustomerIn(BaseModel):
     phone: str | None = None
     company: str | None = None
     notes: str | None = None
+    level: Level = "普通"
 
 
 class Customer(CustomerIn):
@@ -51,9 +55,14 @@ def health():
 
 
 @app.get("/api/customers", response_model=list[Customer])
-def list_customers():
+def list_customers(level: Level | None = None):
     with db.connect() as conn:
-        rows = conn.execute("SELECT * FROM customers ORDER BY id DESC").fetchall()
+        if level is None:
+            rows = conn.execute("SELECT * FROM customers ORDER BY id DESC").fetchall()
+        else:
+            rows = conn.execute(
+                "SELECT * FROM customers WHERE level = ? ORDER BY id DESC", (level,)
+            ).fetchall()
     return [dict(r) for r in rows]
 
 
@@ -61,7 +70,7 @@ def list_customers():
 def create_customer(data: CustomerIn):
     with db.connect() as conn:
         cur = conn.execute(
-            f"INSERT INTO customers ({', '.join(FIELDS)}) VALUES (?, ?, ?, ?, ?)",
+            f"INSERT INTO customers ({', '.join(FIELDS)}) VALUES (?, ?, ?, ?, ?, ?)",
             tuple(getattr(data, f) for f in FIELDS),
         )
         return get_or_404(conn, cur.lastrowid)

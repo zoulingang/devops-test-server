@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS customers (
     phone      TEXT,
     company    TEXT,
     notes      TEXT,
+    level      TEXT,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 """
